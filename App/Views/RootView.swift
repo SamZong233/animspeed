@@ -60,6 +60,7 @@ struct RootView: View {
                     .monospacedDigit()
             }
             Slider(value: value, in: AnimSettings.speedRange, step: 0.05)
+                .accessibilityValue(multiplier(value.wrappedValue))
         }
         .disabled(!state.settings.isEnabled)
     }

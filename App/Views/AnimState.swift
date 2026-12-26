@@ -14,7 +14,10 @@ final class AnimState: ObservableObject {
 
     init(backend: AnimBackend) {
         self.backend = backend
-        self.access = backend.canApply ? .ready : .idle
+        // Always start idle: applying needs the engine prepared first (KASLR,
+        // KRW, SpringBoard takeover). A capable backend offers Prepare Access;
+        // a gated one simply stays idle with no button.
+        self.access = .idle
         self.appliedThisBoot = backend.hasAppliedThisBoot
     }
 
