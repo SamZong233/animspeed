@@ -24,6 +24,12 @@ and `iPhone19,4`). The earlier iOS 26 / DarkSword wave is out of scope.
   linked and the sequence is verified on hardware. See
   [`docs/DEVICE.md`](docs/DEVICE.md).
 
+## Screenshots
+
+Running in the iOS 27.0 Simulator (iPhone 18 Pro) on `PreviewBackend`:
+
+![AnimSpeed](docs/screenshots/animspeed.png)
+
 ## Build
 
 ```sh
