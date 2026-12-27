@@ -10,7 +10,7 @@
 #import <unistd.h>
 
 static NSString *const KRWTransportErrorDomain = @"com.0xjohnny.krw.transport";
-static const NSUInteger KRWLoadRetryLimit = 5;
+static const NSUInteger KRWLoadRetryLimit = 8;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
 static const useconds_t KRWLoadRetryDelayUS = 400 * 1000;
 static const int64_t KRWUnloadDelayNS = 1500 * NSEC_PER_MSEC;
@@ -257,11 +257,18 @@ static BOOL KRWIsTransientResourceError(NSError *error) {
            ![seen containsObject:[NSValue valueWithNonretainedObject:cursor]]) {
         [seen addObject:[NSValue valueWithNonretainedObject:cursor]];
         if ([cursor.domain isEqualToString:@"com.apple.appleneuralengine"] &&
-            (cursor.code == 54 || cursor.code == 6)) {
+            (cursor.code == 54 || cursor.code == 6 || cursor.code == 53)) {
             // 54 is the pinned transient resource error. 6 is the
             // createProgramInstance refusal observed on 24B156 when the
             // larger H12 read carrier arrives while zero-carrier programs
-            // are still inside their post-load unload window.
+            // are still inside their post-load unload window. 53 is the
+            // "Program load failed - no memory" refusal seen on A20
+            // (iPhone19,2/24A446): the zero carrier for the RemoteCall
+            // thread-options teardown arrives before the long call chain's
+            // program instances have finished unloading. It clears once the
+            // pending unloads drain, so treat it as transient and let the
+            // bounded retry relieve it with its inter-attempt delay instead
+            // of failing out to an unbounded caller-level re-issue.
             return YES;
         }
         id next = cursor.userInfo[NSUnderlyingErrorKey];

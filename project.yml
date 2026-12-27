@@ -40,14 +40,14 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.samzong233.animspeed
-        MARKETING_VERSION: "0.2.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.2.1"
+        CURRENT_PROJECT_VERSION: "3"
         SWIFT_OBJC_BRIDGING_HEADER: App/AnimSpeed-Bridging-Header.h
     info:
       path: App/Resources/Info.plist
       properties:
         CFBundleDisplayName: AnimSpeed
-        CFBundleShortVersionString: "0.2.0"
+        CFBundleShortVersionString: "0.2.1"
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
