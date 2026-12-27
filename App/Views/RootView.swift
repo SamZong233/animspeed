@@ -35,7 +35,7 @@ struct RootView: View {
             Toggle("Enable", isOn: $state.settings.isEnabled)
         } footer: {
             if !state.settings.isEnabled {
-                Text("Stock speed is applied while this is off.")
+                Text("Stock speed is applied while this is off. Turning it off doesn't undo an applied speed — reboot to return to stock.")
             }
         }
 
@@ -70,17 +70,24 @@ struct RootView: View {
     @ViewBuilder
     private var applySection: some View {
         Section {
-            if state.appliedThisBoot {
-                Text("Applied. Reboot before applying again.")
-                    .foregroundStyle(.secondary)
+            if state.isApplying {
+                HStack(spacing: 12) {
+                    ProgressView().controlSize(.small)
+                    Text(state.applyProgress ?? "Applying…")
+                        .foregroundStyle(.secondary)
+                }
             } else {
-                Button("Apply") { state.apply() }
+                Button("Apply") { Task { await state.apply() } }
                     .buttonStyle(.borderedProminent)
                     .disabled(!state.canApplyNow)
             }
         } footer: {
-            if state.canApply && !state.appliedThisBoot {
-                Text("Applies live to SpringBoard. One apply per boot.")
+            if state.canApply {
+                if state.lastApplyOK {
+                    Text("Applied live to SpringBoard. Adjust and apply again anytime; reboot only if an apply fails.")
+                } else {
+                    Text("Applies live to SpringBoard through RemoteCall. You can apply again after changing values.")
+                }
             }
         }
     }
@@ -106,7 +113,7 @@ struct RootView: View {
                 }
 
                 if !state.canApply {
-                    Text("Live apply isn't wired in this build. See docs/DEVICE.md.")
+                    Text("This device has no verified RemoteCall profile, so live apply is unavailable.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

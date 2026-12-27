@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Binary ANE carrier templates
+*.hwx binary
